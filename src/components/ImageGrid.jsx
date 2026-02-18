@@ -3,6 +3,7 @@ import { useFirestore } from "../hooks/useFirestore";
 import { db, storage } from "../firebase/config";
 import { deleteObject, ref } from "firebase/storage";
 import { useState } from "react";
+import { motion } from "framer-motion";
 
 export const ImageGrid = ({ setSelectedImg }) => {
   const { docs } = useFirestore("images");
@@ -30,18 +31,23 @@ export const ImageGrid = ({ setSelectedImg }) => {
     <div className="img-grid">
       {docs &&
         docs.map((doc) => (
-          <div
+          <motion.div
             className="img-wrap"
             key={doc.id}
             onClick={() => setSelectedImg(doc.url)}
+            layout
+            whileHover={{ opacity: 1 }}
+            onMouseEnter={showButtonsAfterDelay}
+            onMouseLeave={() => {
+              setShowDeleteButtons(false);
+            }}
           >
-            <img
+            <motion.img
               src={doc.url}
               alt="uploaded picture"
-              onMouseEnter={showButtonsAfterDelay}
-              onMouseLeave={() => {
-                setShowDeleteButtons(false);
-              }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1 }}
             />
 
             {showDeleteButtons && (
@@ -52,7 +58,7 @@ export const ImageGrid = ({ setSelectedImg }) => {
                 Delete
               </button>
             )}
-          </div>
+          </motion.div>
         ))}
     </div>
   );
