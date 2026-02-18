@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
-import { storage } from "../firebase/config";
+import { db, storage } from "../firebase/config";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 export const useStorage = (file) => {
   const [progress, setProgress] = useState(0);
@@ -12,7 +13,9 @@ export const useStorage = (file) => {
     const storageRef = ref(storage, file.name);
     const uploadTask = uploadBytesResumable(storageRef, file);
 
-    uploadTask.on(
+    const collectionRef = collection(db, "images");
+
+    const unsub = uploadTask.on(
       "state_changed",
       (snapshot) => {
         const precentage =
@@ -25,8 +28,14 @@ export const useStorage = (file) => {
       async () => {
         const downloadUrl = await getDownloadURL(storageRef);
         setUrl(downloadUrl);
+
+        const createdAt = serverTimestamp();
+
+        await addDoc(collectionRef, { url: downloadUrl, createdAt });
       },
     );
+
+    return () => unsub();
   }, [file]);
 
   return { progress, url, error };
