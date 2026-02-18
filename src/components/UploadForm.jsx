@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ProgressBar from "./ProgressBar";
 
 export default function UploadForm() {
   const [file, setFile] = useState(null);
@@ -11,7 +12,7 @@ export default function UploadForm() {
 
     if (selected && types.includes(selected.type)) {
       setFile(selected);
-      setError('');
+      setError("");
     } else {
       setFile(null);
       setError("Please Select an Image File (png or jpeg)");
@@ -20,10 +21,14 @@ export default function UploadForm() {
 
   return (
     <form>
-      <input type="file" onChange={handleChange} />
+      <label>
+        <input type="file" onChange={handleChange} />
+        <span>+</span>
+      </label>
       <div className="output">
         {error && <div className="error">{error}</div>}
-        {file && <div className="error">{file.name}</div>}
+        {file && <div>{file.name}</div>}
+        {file && <ProgressBar file={file} setFile={setFile} />}
       </div>
     </form>
   );
